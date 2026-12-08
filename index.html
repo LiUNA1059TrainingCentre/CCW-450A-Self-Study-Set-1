@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCW 450A Self Study Set 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --correct: #10b981;
+      --correct-bg: rgba(16, 185, 129, 0.15);
+      --wrong: #ef4444;
+      --wrong-bg: rgba(239, 68, 68, 0.15);
+      --border: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.25rem;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header & Scoreboard */
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .score-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .pill span {
+      color: var(--accent);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--correct));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Filter Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    /* Slide Card */
+    .slide-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .slide-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-unit {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .badge-skill {
+      background: var(--card-alt);
+      color: var(--text);
+    }
+
+    .slide-counter {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--card-alt);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+    }
+
+    .option-btn.correct .opt-letter {
+      background: var(--correct);
+      color: #06281e;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+    }
+
+    .option-btn.wrong .opt-letter {
+      background: var(--wrong);
+      color: #fff;
+    }
+
+    /* Rationale / Self-Correction Box */
+    .rationale-box {
+      margin-top: 1.25rem;
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      border-left: 4px solid var(--accent);
+      background: rgba(15, 23, 42, 0.75);
+      display: none;
+    }
+
+    .rationale-box.visible {
+      display: block;
+    }
+
+    .rationale-status {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .rationale-status.pass {
+      color: var(--correct);
+    }
+
+    .rationale-status.fail {
+      color: var(--wrong);
+    }
+
+    .rationale-text {
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn, .action-btn {
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover:not(:disabled), .action-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .action-btn.retry-slide {
+      background: transparent;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .action-btn.retry-slide:hover {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .action-btn.shuffle-btn {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .action-btn.shuffle-btn:hover {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    /* Slide Navigator Grid */
+    .grid-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .grid-header h2 {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .grid-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .grid-dot {
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .grid-dot:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .grid-dot.current {
+      outline: 2px solid var(--accent);
+      color: var(--text);
+    }
+
+    .grid-dot.answered-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct);
+      color: var(--correct);
+    }
+
+    .grid-dot.answered-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: var(--wrong);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="header-top">
+        <div class="title-group">
+          <h1>CCW 450A Self Study Set 1</h1>
+          <p>Construction Safety • 20-Question Random Draw from 80-Question Bank</p>
+        </div>
+        <div class="score-pills">
+          <div class="pill">Score: <span id="total-score">0 / 0 (0%)</span></div>
+          <div class="pill">Answered: <span id="answered-pill">0 / 20</span></div>
+          <div class="pill">Bank Size: <span>80</span></div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-filter="ALL">Active 20-Question Draw</button>
+        <button class="tab-btn" data-filter="UNANSWERED">Unanswered Only</button>
+        <button class="tab-btn" data-filter="MISSED">Review Missed Only</button>
+      </div>
+    </header>
+
+    <main class="slide-card" id="slide-container">
+      <div class="slide-meta">
+        <div class="badge-group">
+          <span class="badge badge-unit" id="unit-badge">CCW 450A Self Study Set 1</span>
+          <span class="badge badge-skill" id="skill-badge">Bank #1</span>
+        </div>
+        <div class="slide-counter" id="slide-counter">Slide 1 of 20</div>
+      </div>
+
+      <div class="question-text" id="question-text"></div>
+      <div class="options-list" id="options-list"></div>
+
+      <div class="rationale-box" id="rationale-box">
+        <div class="rationale-status" id="rationale-status"></div>
+        <div class="rationale-text" id="rationale-text"></div>
+        <button class="action-btn retry-slide" id="retry-slide-btn">Self-Correct / Try This Slide Again</button>
+      </div>
+
+      <div class="controls-bar">
+        <button class="nav-btn" id="prev-btn">← Previous Slide</button>
+        <span style="font-size: 0.8rem; color: var(--muted);">Tip: Use Left / Right Arrow Keys</span>
+        <button class="nav-btn" id="next-btn">Next Slide →</button>
+      </div>
+    </main>
+
+    <section class="grid-panel">
+      <div class="grid-header">
+        <h2>Slide Navigator (20-Question Random Draw)</h2>
+        <div class="grid-actions">
+          <button class="action-btn shuffle-btn" id="shuffle-deck-btn">Shuffle Questions</button>
+          <button class="action-btn" id="reset-all-btn">Reset Current Score</button>
+        </div>
+      </div>
+      <div class="question-grid" id="question-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        q: "What are the 4 primary categories of occupational health hazards?",
+        options: {
+          a: "Physical hazards, Biological hazards, Respiratory hazards, Chemical hazards",
+          b: "Physical hazards, Ergonomic hazards, Chemical hazards, Electrical hazards",
+          c: "Radiation hazards, Dermal hazards, Chemical hazards, Noise hazards",
+          d: "Biological hazards, Noise hazards, Dust hazards, Thermal hazards"
+        },
+        answer: "a",
+        rationale: "Occupational health hazards are grouped into four primary categories: Physical, Biological, Respiratory, and Chemical hazards."
+      },
+      {
+        id: 2,
+        q: "Which one of the following is not considered a Physical hazard?",
+        options: {
+          a: "Heat stress",
+          b: "Ergonomic",
+          c: "Viruses",
+          d: "Dermal"
+        },
+        answer: "c",
+        rationale: "Viruses are living infectious agents classified under Biological hazards, whereas heat stress, ergonomic strain, and dermal exposure fall under Physical hazards."
+      },
+      {
+        id: 3,
+        q: "All of the following are examples of Dermal hazards EXCEPT?",
+        options: {
+          a: "Compromised immune system",
+          b: "Localized contact dermatitis",
+          c: "Skin infections",
+          d: "Skin cancers"
+        },
+        answer: "a",
+        rationale: "Dermal hazards directly affect the skin (dermatitis, skin infections, and skin cancers), whereas a compromised immune system is a systemic internal effect."
+      },
+      {
+        id: 4,
+        q: "The average body temperature of a person fluctuates between _____ and _____ °F (_____ °C)?",
+        options: {
+          a: "97°F (36°C) and 100°F (38°C)",
+          b: "95°F (35°C) and 100°F (38°C)",
+          c: "93°F (34°C) and 102°F (39°C) core range",
+          d: "97°F (36°C) and 102°F (39°C) core range"
+        },
+        answer: "a",
+        rationale: "Normal human body temperature fluctuates within a narrow window between 97°F (36°C) and 100°F (38°C)."
+      },
+      {
+        id: 5,
+        q: "All of the following are examples of Biological hazards EXCEPT?",
+        options: {
+          a: "Parasites",
+          b: "Bacteria",
+          c: "Welding fumes",
+          d: "Airborne viruses"
+        },
+        answer: "c",
+        rationale: "Welding fumes are vaporized metal particulates classified as Chemical/Respiratory hazards, whereas parasites, bacteria, and viruses are Biological hazards."
+      },
+      {
+        id: 6,
+        q: "Hypothermia is a cold-related illness that can occur when a person's body temperature drops to less than _____ °F (_____ °C)?",
+        options: {
+          a: "95°F (35°C)",
+          b: "93°F (34°C)",
+          c: "86°F (30°C) core threshold",
+          d: "88°F (31°C) core threshold"
+        },
+        answer: "a",
+        rationale: "Hypothermia begins when core body temperature falls below 95°F (35°C), impairing shivering, coordination, and mental alertness."
+      },
+      {
+        id: 7,
+        q: "All of the following are factors that can affect an individual's hearing and potential for hearing loss EXCEPT?",
+        options: {
+          a: "Intensity, frequency, and duration of noise exposure",
+          b: "Individual biological susceptibility and sensitivity to noise",
+          c: "Ambient outdoor humidity",
+          d: "Worker's chronological age"
+        },
+        answer: "c",
+        rationale: "Hearing loss depends on sound intensity, frequency, exposure duration, individual susceptibility, and age—not ambient outdoor humidity."
+      },
+      {
+        id: 8,
+        q: "A ringing in the ears is referred to as",
+        options: {
+          a: "Tinnitus",
+          b: "Vertigo",
+          c: "Acoustic trauma",
+          d: "Noise threshold"
+        },
+        answer: "a",
+        rationale: "Tinnitus is the persistent ringing, buzzing, or hissing sound in the ears often triggered by excessive noise exposure."
+      },
+      {
+        id: 9,
+        q: "All of the following are examples of Respiratory hazards EXCEPT?",
+        options: {
+          a: "Solvent vapours",
+          b: "Chemical sprays",
+          c: "Harmless odours",
+          d: "Silica dust"
+        },
+        answer: "c",
+        rationale: "Dusts, sprays, and vapours are airborne respiratory hazards that can damage lung tissue, whereas harmless odours alone are not classified as respiratory hazards."
+      },
+      {
+        id: 10,
+        q: "All of the following are examples of Chemical hazards EXCEPT?",
+        options: {
+          a: "Compressed gases",
+          b: "Organic vapours",
+          c: "Water vapour fog",
+          d: "Liquid mists"
+        },
+        answer: "c",
+        rationale: "Chemical hazards present in the workplace include gases, vapours, dusts, fumes, and mists, whereas ordinary water vapour fog is not a chemical hazard."
+      },
+      {
+        id: 11,
+        q: "Heat stroke can occur when the body temperature reaches _____ °F (_____ °C).",
+        options: {
+          a: "104°F (40°C)",
+          b: "102°F (39°C)",
+          c: "106°F (41°C) hyperthermia",
+          d: "108°F (42°C) hyperthermia"
+        },
+        answer: "a",
+        rationale: "Heat stroke is a life-threatening medical emergency that occurs when the body's temperature control fails and core temperature reaches 104°F (40°C)."
+      },
+      {
+        id: 12,
+        q: "All of the following are symptoms of Heat Stroke EXCEPT?",
+        options: {
+          a: "Heavy profuse sweating",
+          b: "Loss of coordination",
+          c: "Hot dry skin",
+          d: "Confusion"
+        },
+        answer: "a",
+        rationale: "During classic heat stroke, the body's cooling mechanism shuts down, resulting in hot, dry skin, confusion, and loss of coordination rather than heavy sweating."
+      },
+      {
+        id: 13,
+        q: "What type of Air-purifying respirator is the following statement describing?\nLightweight, easy to maintain, very little restriction of movement or vision; uses replaceable cartridges and filters; limited number of parts; protects against chemical hazards such as dust, fumes, mists and vapours.",
+        options: {
+          a: "Reusable half-mask respirator",
+          b: "Reusable full-face respirator",
+          c: "Disposable filtering particulates mask",
+          d: "Constant-flow supplied air-line hood"
+        },
+        answer: "a",
+        rationale: "A reusable half-mask elastomeric respirator covers the nose and mouth with replaceable cartridges/filters while leaving the eyes and upper face unobstructed."
+      },
+      {
+        id: 14,
+        q: "Noise intensity is expressed in",
+        options: {
+          a: "Decibels",
+          b: "Hertz",
+          c: "Audiograms",
+          d: "Dosimeters"
+        },
+        answer: "a",
+        rationale: "Decibels (dB) measure sound intensity/loudness, whereas Hertz (Hz) measures sound pitch or frequency."
+      },
+      {
+        id: 15,
+        q: "What type of Supplied-Air respirator is the following statement describing?\nUses outside air source to keep worker cool and offers greater protection than air-purifying respirator; available in two styles: constant flow and pressure demand; uses Grade D air supply from ambient air pump, plant compressor, or bottled air; not for use in IDHL (immediately dangerous to life or health) situations or where the oxygen content is less than 19.5%.",
+        options: {
+          a: "Air-line respirator",
+          b: "Escape respirator",
+          c: "Powered air-purifying respirator (PAPR)",
+          d: "Self-contained breathing apparatus (SCBA)"
+        },
+        answer: "a",
+        rationale: "An air-line respirator delivers Grade D breathing air through a hose from an outside compressor or bank, so unlike an SCBA, it cannot be used in IDLH or oxygen-deficient atmospheres."
+      },
+      {
+        id: 16,
+        q: "Lumber piles should not exceed _____ feet in height if the lumber is to be handled manually.",
+        options: {
+          a: "8 feet",
+          b: "6 feet",
+          c: "4 feet maximum stack",
+          d: "10 feet maximum stack"
+        },
+        answer: "a",
+        rationale: "Manually stacked and unstacked lumber piles must not exceed 8 feet in height so workers can safely reach pieces without climbing the pile."
+      },
+      {
+        id: 17,
+        q: "Lumber that is being handled with equipment such as forklift or telehandler should not exceed _____ feet in height.",
+        options: {
+          a: "20 feet",
+          b: "18 feet",
+          c: "14 feet maximum stack",
+          d: "16 feet maximum stack"
+        },
+        answer: "a",
+        rationale: "When stacked and retrieved mechanically with forklifts or telehandlers, lumber piles may be built up to a maximum height of 20 feet."
+      },
+      {
+        id: 18,
+        q: "Safety precautions to observe when using extension cords include all of the following, EXCEPT?",
+        options: {
+          a: "Extension cords should be hung from nails, bare wire, or fastened with metal staples",
+          b: "Extension cords should not be run through holes in walls, ceilings, or floors",
+          c: "Do not conceal cords behind finished walls",
+          d: "Keep cords away from high heat sources"
+        },
+        answer: "a",
+        rationale: "Hanging extension cords from nails, bare wire, or staples damages the outer jacket and creates short-circuit and shock hazards; cords must be supported with non-conductive hangers."
+      },
+      {
+        id: 19,
+        q: "A device used to protect against electric shock by detecting an imbalance of current in the normal conductor pathway of a circuit and then quickly opening the circuit.",
+        options: {
+          a: "Ground fault circuit interrupter",
+          b: "Arc fault circuit interrupter",
+          c: "Grounding rod electrical suppressor",
+          d: "Manual energy isolating disconnect"
+        },
+        answer: "a",
+        rationale: "A Ground Fault Circuit Interrupter (GFCI) monitors current flow between hot and neutral conductors and trips within milliseconds if a leakage imbalance (typically 4–6 mA) occurs."
+      },
+      {
+        id: 20,
+        q: "All of the following are components of extension ladders, EXCEPT?",
+        options: {
+          a: "Spreader",
+          b: "Halyard",
+          c: "Fly section",
+          d: "Base rails"
+        },
+        answer: "a",
+        rationale: "Spreaders are hinged locking braces found on self-supporting stepladders, whereas extension ladders use a base section, fly section, tip, and halyard rope."
+      },
+      {
+        id: 21,
+        q: "Extension and single ladders should be positioned on a _____ ratio.",
+        options: {
+          a: "4:1",
+          b: "3:1",
+          c: "5:1 base slope",
+          d: "6:1 base slope"
+        },
+        answer: "a",
+        rationale: "A 4:1 setup ratio places the ladder base 1 foot out from the wall for every 4 feet of vertical height to the upper support point (~75.5° angle)."
+      },
+      {
+        id: 22,
+        q: "The tip of a single or extension ladder should be secured at the top to prevent it from slipping and must be at least _____ feet above the roof line or top support.",
+        options: {
+          a: "3 feet",
+          b: "2 feet",
+          c: "4 feet above landing",
+          d: "5 feet above landing"
+        },
+        answer: "a",
+        rationale: "Extending the side rails at least 3 feet (0.9 m) above the upper landing gives workers a secure handhold when stepping onto or off the ladder."
+      },
+      {
+        id: 23,
+        q: "Ladders over _____ feet long should also be secured at the bottom.",
+        options: {
+          a: "15 feet",
+          b: "17 feet",
+          c: "19 feet total length",
+          d: "21 feet total length"
+        },
+        answer: "a",
+        rationale: "Ladders longer than 15 feet must be tied off or blocked at the bottom in addition to being secured at the top to prevent base kick-out."
+      },
+      {
+        id: 24,
+        q: "All of the following are Ladder Duty Ratings, EXCEPT?",
+        options: {
+          a: "CSA Grade 1AAA — super special duty, industrial, 450 lb capacity",
+          b: "CSA Grade 1AA — special duty, industrial, 375 lb capacity",
+          c: "CSA Grade 1A — extra heavy-duty, 300 lb capacity",
+          d: "CSA Grade 1 — heavy-duty, 250 lb capacity"
+        },
+        answer: "a",
+        rationale: "CSA industrial ladder ratings top out at Grade 1AA (375 lb), followed by Grade 1A (300 lb) and Grade 1 (250 lb); there is no Grade 1AAA rating."
+      },
+      {
+        id: 25,
+        q: "When working on scaffold, use only _____ nominal structural planking that is free from defects, engineered wood, or approved prefabricated metal work platforms.",
+        options: {
+          a: '2" thickness',
+          b: '1" thickness',
+          c: '1.5" nominal plank',
+          d: '2.5" nominal plank'
+        },
+        answer: "a",
+        rationale: "Solid-sawn wooden scaffold planks must be at least 2 inches nominal thickness (38 mm actual) structural grade lumber to support platform loads safely."
+      },
+      {
+        id: 26,
+        q: "When working on scaffolds, cleat platform end extensions must have a minimum of _____ overlap and a maximum of _____.",
+        options: {
+          a: '6" and 12"',
+          b: '4" and 8"',
+          c: '5" and 10" overhang',
+          d: '7" and 14" overhang'
+        },
+        answer: "a",
+        rationale: "Plank ends must extend at least 6 inches (150 mm) past the support bearer so they cannot slip off, and no more than 12 inches (300 mm) so they cannot tip like a trapdoor."
+      },
+      {
+        id: 27,
+        q: "When working on scaffolds, install top rails, mid rails, and toe boards on all open sides and ends of work platforms more than _____ m (_____ feet) above a lower level.",
+        options: {
+          a: "2.4 m (8 feet)",
+          b: "1.8 m (6 feet)",
+          c: "2.1 m (7 feet) height",
+          d: "3.0 m (10 feet) height"
+        },
+        answer: "a",
+        rationale: "Under Ontario construction regulations, full guardrails (top rail, mid-rail, and toeboard) are mandatory on open scaffold platforms more than 2.4 m (8 feet) above a lower level."
+      },
+      {
+        id: 28,
+        q: "When working on scaffolds, lay platform planks with no openings more than _____ between adjacent planks.",
+        options: {
+          a: '1" gap',
+          b: '1/4" gap',
+          c: '1/2" maximum opening',
+          d: '3/4" maximum opening'
+        },
+        answer: "a",
+        rationale: "Gaps between adjacent scaffold deck planks must not exceed 1 inch (25 mm) to prevent tripping hazards and small tools from falling through."
+      },
+      {
+        id: 29,
+        q: "When working on scaffold, use fall protection on working heights of more than _____ feet.",
+        options: {
+          a: "10 feet",
+          b: "6 feet",
+          c: "8 feet elevation",
+          d: "12 feet elevation"
+        },
+        answer: "a",
+        rationale: "When guardrails cannot be installed or a worker is erecting/working on scaffolds above 10 feet (3 m), personal fall protection must be used."
+      },
+      {
+        id: 30,
+        q: "Do not erect metal scaffold closer than _____ feet from energized insulated lines or _____ feet from non-insulated lines.",
+        options: {
+          a: "3 feet or 10 feet",
+          b: "2 feet or 8 feet",
+          c: "4 feet or 12 feet clearance",
+          d: "5 feet or 15 feet clearance"
+        },
+        answer: "a",
+        rationale: "Conductive metal scaffolds must maintain at least 3 feet of clearance from insulated energized lines and at least 10 feet (3 m) from uninsulated overhead power lines."
+      },
+      {
+        id: 31,
+        q: "_____ provides a secure point of attachment for lifelines.",
+        options: {
+          a: "Anchorage points",
+          b: "Deceleration units",
+          c: "Snap hooks",
+          d: "Lanyards"
+        },
+        answer: "a",
+        rationale: "Anchorage points are the structural tie-off locations engineered to support lifelines, lanyards, and deceleration devices."
+      },
+      {
+        id: 32,
+        q: "Proper personal fall-arrest systems must be used when working at heights greater than _____ feet.",
+        options: {
+          a: "10 feet",
+          b: "6 feet",
+          c: "8 feet working height",
+          d: "12 feet working height"
+        },
+        answer: "a",
+        rationale: "In Ontario construction, workers exposed to a fall of more than 3 metres (10 feet) must be protected by guardrails or a fall-arrest/travel-restraint system."
+      },
+      {
+        id: 33,
+        q: "Personal fall-arrest systems consist of all of the following, EXCEPT?",
+        options: {
+          a: "Swivel couplers",
+          b: "Anchorage point",
+          c: "Full body harness",
+          d: "Connecting lanyard"
+        },
+        answer: "a",
+        rationale: "Swivel couplers are scaffolding pipe clamps, whereas a personal fall-arrest system comprises an anchorage point, connectors, a lanyard/lifeline, and a full-body harness."
+      },
+      {
+        id: 34,
+        q: "Anchorage points for personal fall-arrest systems must be independent of any anchorage point used to support or suspend platforms. Additionally, anchorage points must be capable of supporting _____ lb minimum per person or at least twice the anticipated load.",
+        options: {
+          a: "5000 lb",
+          b: "3000 lb",
+          c: "2000 lb static rating",
+          d: "4000 lb static rating"
+        },
+        answer: "a",
+        rationale: "An independent fall-arrest anchor must support at least 5,000 lb (22.2 kN) per attached worker or maintain a 2:1 safety factor under an engineered system."
+      },
+      {
+        id: 35,
+        q: "Connectors such as D-rings and snap hooks, must have a minimum tensile strength of _____ lb.",
+        options: {
+          a: "5000 lb",
+          b: "3600 lb",
+          c: "3000 lb tensile load",
+          d: "4000 lb tensile load"
+        },
+        answer: "a",
+        rationale: "D-rings, carabiners, and locking snap hooks must have a minimum breaking tensile strength of 5,000 lb (22.2 kN)."
+      },
+      {
+        id: 36,
+        q: "Connectors such as D-rings and snap hooks, must be proof-tested to a minimum tensile load of _____ lb.",
+        options: {
+          a: "3600 lb",
+          b: "3200 lb",
+          c: "3400 lb proof load",
+          d: "3800 lb proof load"
+        },
+        answer: "a",
+        rationale: "While minimum breaking strength is 5,000 lb, connectors must be factory proof-tested to a minimum tensile load of 3,600 lb (16 kN) without cracking or permanent deformation."
+      },
+      {
+        id: 37,
+        q: "_____ lifelines are connected to a fixed anchor at the upper end that is independent of a work platform such as a scaffold.",
+        options: {
+          a: "Vertical",
+          b: "Horizontal",
+          c: "Retractable",
+          d: "Dynamic"
+        },
+        answer: "a",
+        rationale: "A vertical lifeline hangs straight down from a single overhead independent anchor point and uses a rope grab to arrest a fall."
+      },
+      {
+        id: 38,
+        q: "_____ lifelines are connected to fixed anchors at both ends.",
+        options: {
+          a: "Horizontal",
+          b: "Vertical",
+          c: "Retractable",
+          d: "Cantilevered"
+        },
+        answer: "a",
+        rationale: "A horizontal lifeline spans between two fixed structural end anchors, allowing a worker to travel laterally while remaining tied off."
+      },
+      {
+        id: 39,
+        q: "When a personal fall-arrest system is used for fall protection, the system must be able to limit the maximum arresting force to _____ lb when used with a body harness.",
+        options: {
+          a: "1800 lb",
+          b: "2000 lb",
+          c: "2200 lb arresting force",
+          d: "2400 lb arresting force"
+        },
+        answer: "a",
+        rationale: "Shock absorbers and deceleration devices must limit peak arresting force on a worker's body in a full-body harness to 1,800 lb (8 kN) or less."
+      },
+      {
+        id: 40,
+        q: "When a personal fall-arrest system is used for fall protection, the system must be able to be rigged so the worker can neither free fall more than _____ feet nor contact any lower level.",
+        options: {
+          a: "6 feet",
+          b: "5 feet",
+          c: "7 feet free-fall limit",
+          d: "8 feet free-fall limit"
+        },
+        answer: "a",
+        rationale: "Fall-arrest lanyards and lifelines must be rigged so maximum free fall before deceleration begins never exceeds 6 feet (1.8 m)."
+      },
+      {
+        id: 41,
+        q: "When a personal fall-arrest system is used for fall protection, the system must be able to bring a worker to a complete stop and limit the maximum deceleration distance a worker falls to _____.",
+        options: {
+          a: "3'-6\"",
+          b: "2'-6\"",
+          c: "4'-6\" maximum travel",
+          d: "5'-6\" maximum travel"
+        },
+        answer: "a",
+        rationale: "Once deceleration engages after free fall, the energy absorber must bring the worker to a complete stop within a maximum deceleration distance of 3 ft 6 in. (42 inches / 1.07 m)."
+      },
+      {
+        id: 42,
+        q: "When a personal fall-arrest system is used for fall protection, the system must be able to have sufficient strength to withstand twice the potential energy impact of a worker free falling a distance of _____ feet or the free-fall distance permitted by the system, whichever is less.",
+        options: {
+          a: "6 feet",
+          b: "4 feet",
+          c: "8 feet drop impact",
+          d: "10 feet drop impact"
+        },
+        answer: "a",
+        rationale: "System components must withstand twice the potential impact energy of a worker free falling 6 feet (or the maximum free-fall distance allowed by the system, if shorter)."
+      },
+      {
+        id: 43,
+        q: "_____ is a net made of rope or webbing for catching and protecting a falling worker.",
+        options: {
+          a: "Safety net",
+          b: "Debris net",
+          c: "Perimeter containment mesh",
+          d: "Overhead catch netting"
+        },
+        answer: "a",
+        rationale: "Personnel safety nets are engineered rope or webbing catch systems rigged beneath elevated work areas to catch falling workers safely."
+      },
+      {
+        id: 44,
+        q: "Self-retracting lifelines should be used when the estimated fall distance is less than _____ feet.",
+        options: {
+          a: "18'-6\" feet",
+          b: "16'-6\" feet",
+          c: "20'-6\" feet clearance",
+          d: "22'-6\" feet clearance"
+        },
+        answer: "a",
+        rationale: "Because standard 6-foot shock-absorbing lanyards require roughly 18 ft 6 in. of total clearance (lanyard + tear-out + worker height + safety margin), self-retracting lifelines are needed when clearance is under 18 ft 6 in."
+      },
+      {
+        id: 45,
+        q: "Self-retracting lifelines or shock-absorbing lanyards can be used when the fall distance is greater than _____ feet.",
+        options: {
+          a: "18'-6\" feet",
+          b: "16'-6\" feet",
+          c: "20'-6\" feet clearance",
+          d: "22'-6\" feet clearance"
+        },
+        answer: "a",
+        rationale: "Once available clearance below the anchor exceeds 18 ft 6 in., either a shock-absorbing lanyard or a self-retracting lifeline can safely arrest the fall above the lower level."
+      },
+      {
+        id: 46,
+        q: "All of the following are examples of confined space, EXCEPT?",
+        options: {
+          a: "Open trench less than 4 feet deep",
+          b: "Enclosed grain storage silo",
+          c: "Sanitary sewer manhole",
+          d: "Storm sewer manhole"
+        },
+        answer: "a",
+        rationale: "Storage silos and sanitary/storm manholes are enclosed spaces with limited entry/exit and atmospheric hazards, whereas a shallow open trench under 4 feet deep is not a confined space."
+      },
+      {
+        id: 47,
+        q: "_____ is a hazard where an individual is surrounded and effectively captured by a liquid or finely divided (fluid) solid substance that can cause death if inhaled or exert enough force on the body to cause death by strangulation, constriction, or crushing.",
+        options: {
+          a: "Engulfment",
+          b: "Asphyxiation",
+          c: "Oxygen displacement",
+          d: "Toxic saturation"
+        },
+        answer: "a",
+        rationale: "Engulfment occurs when loose granular solids (such as sand, grain, or gravel) or liquids surround and bury a worker, preventing breathing or crushing the chest."
+      },
+      {
+        id: 48,
+        q: "A _____ is an atmosphere that has the potential to cause death, incapacitation, acute or delayed illness, or effects that can result in injury or impairment of ability to self-rescue.",
+        options: {
+          a: "Hazardous atmosphere",
+          b: "Flammable atmosphere",
+          c: "Oxygen-enriched atmosphere",
+          d: "Unventilated atmosphere"
+        },
+        answer: "a",
+        rationale: "Hazardous atmosphere is the overarching safety term encompassing oxygen-deficient, oxygen-enriched, flammable, and toxic air conditions that threaten life or self-rescue."
+      },
+      {
+        id: 49,
+        q: "An oxygen deficient atmosphere is an atmosphere in which the oxygen by volume is below _____%.",
+        options: {
+          a: "19.5%",
+          b: "19.0%",
+          c: "20.0% oxygen volume",
+          d: "20.5% oxygen volume"
+        },
+        answer: "a",
+        rationale: "Normal air contains about 20.9% oxygen; any atmosphere with less than 19.5% oxygen by volume is classified as oxygen-deficient and unsafe without supplied air."
+      },
+      {
+        id: 50,
+        q: "A flammable atmosphere is an atmosphere with concentration of flammable vapours at or above _____% of the lower explosive limit (LEL) and is considered hazardous when located in confined spaces.",
+        options: {
+          a: "10% LEL",
+          b: "8% LEL",
+          c: "6% lower explosive limit",
+          d: "12% lower explosive limit"
+        },
+        answer: "a",
+        rationale: "A confined space atmosphere reaching or exceeding 10% of the Lower Explosive Limit (LEL) for flammable gases or vapours is hazardous and prohibits entry or hot work."
+      },
+      {
+        id: 51,
+        q: "A _____ atmosphere is an atmosphere in or around a confined space that contains a concentration of a substance above a known safe level.",
+        options: {
+          a: "Toxic",
+          b: "Flammable",
+          c: "Asphyxiating",
+          d: "Pressurized"
+        },
+        answer: "a",
+        rationale: "A toxic atmosphere contains poisonous gases, vapours, or fumes (such as H2S or CO) exceeding permissible exposure limits."
+      },
+      {
+        id: 52,
+        q: "Why is Carbon Monoxide an insidious gas because of its",
+        options: {
+          a: "Poor warning properties",
+          b: "Rapid vapour density",
+          c: "Low flashpoint temperature",
+          d: "High water solubility"
+        },
+        answer: "a",
+        rationale: "Carbon monoxide (CO) is colourless, odourless, and tasteless—giving workers no sensory warning before incapacitation."
+      },
+      {
+        id: 53,
+        q: "What type of atmosphere interferes with an individual's ability to breathe?",
+        options: {
+          a: "Asphyxiating atmosphere",
+          b: "Combustible atmosphere",
+          c: "Corrosive vapour atmosphere",
+          d: "Particulate dust atmosphere"
+        },
+        answer: "a",
+        rationale: "An asphyxiating atmosphere displaces or depletes breathable oxygen (or blocks oxygen uptake in the blood), interfering with respiration."
+      },
+      {
+        id: 54,
+        q: "_____ is the process of testing an area with calibrated instrument to evaluate the atmosphere.",
+        options: {
+          a: "Air monitoring",
+          b: "Purge ventilation",
+          c: "Continuous exhaust",
+          d: "Hazard assessment"
+        },
+        answer: "a",
+        rationale: "Air monitoring uses a calibrated multi-gas detector to measure oxygen, LEL flammability, and toxic gas concentrations before and during entry."
+      },
+      {
+        id: 55,
+        q: "All of the following gases are lighter than air, EXCEPT?",
+        options: {
+          a: "Gasoline vapour",
+          b: "Anhydrous ammonia",
+          c: "Methane",
+          d: "Nitrogen"
+        },
+        answer: "a",
+        rationale: "Gasoline vapours are 3 to 4 times heavier than air and settle in low sumps and trenches, whereas methane, ammonia, and nitrogen are lighter than air."
+      },
+      {
+        id: 56,
+        q: "All of the following gases are heavier than air, EXCEPT?",
+        options: {
+          a: "Nitrogen",
+          b: "Jet fuel",
+          c: "Gasoline vapour",
+          d: "Carbon dioxide"
+        },
+        answer: "a",
+        rationale: "Nitrogen has a vapour density slightly lighter than air (~0.97), whereas carbon dioxide, gasoline vapour, and jet fuel vapours are heavier than air."
+      },
+      {
+        id: 57,
+        q: "_____ is a method used to displace gases, vapours, or other airborne impurities by replacing the atmosphere in a confined space with fluid or vapour, such as inert gas, water, steam, or cleaning solution, or by forced air ventilation.",
+        options: {
+          a: "Purging",
+          b: "Blanking",
+          c: "Bleeding",
+          d: "Lockout"
+        },
+        answer: "a",
+        rationale: "Purging flushes out hazardous gases or vapours from a confined space using forced air, water, steam, or inert gas before ventilating with fresh breathable air."
+      },
+      {
+        id: 58,
+        q: "In addition to PPE, other equipment that workers may require for safe entry into a confined space includes all of the following, EXCEPT?",
+        options: {
+          a: "Standby attendant",
+          b: "Retrieval tripod",
+          c: "Calibrated air monitor",
+          d: "Access ladder"
+        },
+        answer: "a",
+        rationale: "A standby attendant is a trained safety person stationed outside the entry—not a piece of physical equipment like ladders, retrieval devices, and air monitors."
+      },
+      {
+        id: 59,
+        q: "Energy isolating devices include all of the following, EXCEPT?",
+        options: {
+          a: "Selector switches",
+          b: "Disconnect switches",
+          c: "Manually operated electrical circuit breakers",
+          d: "Line valves, blocks, and blank flanges"
+        },
+        answer: "a",
+        rationale: "Pushbuttons and selector switches are control-circuit devices that do not physically isolate power; true energy-isolating devices include disconnect switches, breakers, and line valves/blanks."
+      },
+      {
+        id: 60,
+        q: "_____ is the process of isolating equipment from its energy source and controlling potential energy so that no energy can cause the equipment to operate.",
+        options: {
+          a: "Deenergizing",
+          b: "Grounding",
+          c: "Bonding",
+          d: "Shunting"
+        },
+        answer: "a",
+        rationale: "Deenergizing disconnects equipment from all active energy sources and dissipates or blocks stored potential energy so unexpected startup cannot occur."
+      },
+      {
+        id: 61,
+        q: "The _____ phase of machines or equipment is often the most dangerous part and puts workers at the most risk of injury.",
+        options: {
+          a: "Start-up",
+          b: "Shut-down",
+          c: "Scheduled maintenance",
+          d: "Continuous operation"
+        },
+        answer: "a",
+        rationale: "Unexpected or premature machine start-up while workers are still inside pinch zones or servicing guards poses the highest risk of severe injury."
+      },
+      {
+        id: 62,
+        q: "To safely apply energy control to machines or equipment using either lockout and/or tagout devices, authorized workers must perform procedures in a specific order. Step 1. Prepare the equipment for shutdown. Step 2. Shut down the equipment. What is Step 3?",
+        options: {
+          a: "Isolate the equipment from its energy sources",
+          b: "Release or restrain all stored residual energy",
+          c: "Apply the personal lockout and tagout devices",
+          d: "Verify the equipment is completely deenergized"
+        },
+        answer: "a",
+        rationale: "The standard LOTO sequence is: (1) Prepare for shutdown, (2) Shut down equipment, (3) Isolate from energy sources, (4) Apply locks/tags, (5) Release stored energy, and (6) Verify zero energy."
+      },
+      {
+        id: 63,
+        q: "_____ is a cut, depression, or trench in the earth's surface formed manually or by earth moving equipment.",
+        options: {
+          a: "Excavation",
+          b: "Subgrade",
+          c: "Embankment",
+          d: "Benching"
+        },
+        answer: "a",
+        rationale: "An excavation is any man-made cut, cavity, trench, or depression formed in the earth's surface by soil removal."
+      },
+      {
+        id: 64,
+        q: "A ramp, runway, ladder, or stairway must be located within _____ feet of workers if the excavation is 4' or more in depth to provide means of access and egress in case of emergency.",
+        options: {
+          a: "25 feet",
+          b: "20 feet",
+          c: "10 feet travel distance",
+          d: "15 feet travel distance"
+        },
+        answer: "a",
+        rationale: "In trenches 4 feet (1.2 m) or deeper, safe access/egress (ladder, ramp, or stairs) must be positioned so no worker has to travel more than 25 feet laterally to reach it."
+      },
+      {
+        id: 65,
+        q: "Workers in excavations must be protected from cave-ins by adequate protective systems except when the excavation is made entirely in stable rock or when excavations are less than _____ feet deep and inspection of the ground by a competent person provides no indication of potential cave-ins.",
+        options: {
+          a: "4 feet",
+          b: "5 feet",
+          c: "6 feet trench depth",
+          d: "8 feet trench depth"
+        },
+        answer: "a",
+        rationale: "Under Ontario Regulation 213/91, trenches deeper than 1.2 metres (4 feet) require sloping, shoring, or a trench box unless excavated entirely in sound solid rock."
+      },
+      {
+        id: 66,
+        q: "_____ cannot be used if buildings or streets are immediately adjacent to the excavation.",
+        options: {
+          a: "Sloping",
+          b: "Shoring",
+          c: "Trench shield",
+          d: "Sheet piling"
+        },
+        answer: "a",
+        rationale: "Sloping requires cutting the trench walls back at wide horizontal angles, which is impossible when existing buildings, sidewalks, or active roadways sit right beside the cut."
+      },
+      {
+        id: 67,
+        q: "All of the following are examples of cohesive soil, EXCEPT?",
+        options: {
+          a: "Granular A",
+          b: "Silt loam",
+          c: "Clay",
+          d: "Silt"
+        },
+        answer: "a",
+        rationale: "Granular A is a crushed non-cohesive aggregate that relies on particle friction rather than clay/silt cohesion to hold together."
+      },
+      {
+        id: 68,
+        q: "_____ is a method of protecting workers in an excavation by excavating the sides to form one or a series of steps, with vertical surfaces between the levels.",
+        options: {
+          a: "Benching",
+          b: "Sloping",
+          c: "Shielding",
+          d: "Shoring"
+        },
+        answer: "a",
+        rationale: "Benching steps the excavation walls into horizontal benches separated by short vertical risers in cohesive soils."
+      },
+      {
+        id: 69,
+        q: "_____ consists of steel sections that are driven into the earth and provides a fairly watertight system.",
+        options: {
+          a: "Sheet piling",
+          b: "Soldier pile",
+          c: "Timber lagging",
+          d: "Trench shield"
+        },
+        answer: "a",
+        rationale: "Interlocking steel sheet piling is driven vertically into the ground to retain soil and block groundwater seepage around deep excavations."
+      },
+      {
+        id: 70,
+        q: "A _____ is used to withstand cave-in forces in trenches.",
+        options: {
+          a: "Trench shield",
+          b: "Soldier pile",
+          c: "Timber lagging system",
+          d: "Driven sheet pile wall"
+        },
+        answer: "a",
+        rationale: "A trench shield (trench box) is an engineered steel protective enclosure placed inside a trench to protect workers from wall collapse."
+      },
+      {
+        id: 71,
+        q: "When construction is complete, sheet piling is",
+        options: {
+          a: "Removed and reused",
+          b: "Removed and recycled",
+          c: "Cut below grade and abandoned",
+          d: "Grouted permanently into place"
+        },
+        answer: "a",
+        rationale: "Temporary interlocking steel sheet piles are normally extracted with a vibratory hammer after backfilling so they can be reused on future projects."
+      },
+      {
+        id: 72,
+        q: "A slope angle of _____ is common for cohesive soils, with more slope required for soils that collapse easily.",
+        options: {
+          a: "1:1",
+          b: "1:2",
+          c: "1:3 wall slope",
+          d: "1:4 wall slope"
+        },
+        answer: "a",
+        rationale: "A 1:1 slope (45 degrees, 1 foot horizontal for every 1 foot vertical) is standard for Type 3/cohesive soils, while weaker Type 4 soils require flatter 3:1 slopes."
+      },
+      {
+        id: 73,
+        q: "Soldier piles are driven into the ground with a pile driving rig. Lagging, commonly consisting of _____ timbers, is placed between the flanges of the soldier piles.",
+        options: {
+          a: "6x6",
+          b: "4x4",
+          c: "8x8 rough timbers",
+          d: "10x10 rough timbers"
+        },
+        answer: "a",
+        rationale: "Heavy 6x6 timbers (or thick structural planks) are fitted horizontally between the steel H-pile flanges as excavation progresses downward to retain the soil face."
+      },
+      {
+        id: 74,
+        q: "Class _____ fires occur with live electrical equipment and are extinguished with non-conductive dry chemical agents.",
+        options: {
+          a: "Class C",
+          b: "Class B",
+          c: "Class A",
+          d: "Class D",
+          e: "Class K"
+        },
+        answer: "a",
+        rationale: "Class C fires involve energized electrical equipment (think 'C' for Current) and require non-conductive extinguishing agents."
+      },
+      {
+        id: 75,
+        q: "Class _____ fires occur with wood, paper, textiles, and similar materials. Class _____ fires are extinguished with water and other water-based agents.",
+        options: {
+          a: "Class A",
+          b: "Class B",
+          c: "Class C",
+          d: "Class D",
+          e: "Class K"
+        },
+        answer: "a",
+        rationale: "Class A fires involve ordinary solid combustibles (wood, paper, cloth, cardboard—think 'A' for Ash) cooled with water or ABC dry chemical."
+      },
+      {
+        id: 76,
+        q: "Class _____ fires occur with grease in commercial cooking equipment. Class _____ extinguishers coat the fuel with wet- or dry-base chemicals.",
+        options: {
+          a: "Class K",
+          b: "Class B",
+          c: "Class A",
+          d: "Class C",
+          e: "Class D"
+        },
+        answer: "a",
+        rationale: "Class K fires involve high-temperature cooking oils and fats in commercial kitchens (think 'K' for Kitchen)."
+      },
+      {
+        id: 77,
+        q: "Class _____ fires occur with combustible metals such as magnesium, sodium, potassium. Class _____ fires are extinguished with coarse powder agent that seals the burning surface and smothers the fire.",
+        options: {
+          a: "Class D",
+          b: "Class C",
+          c: "Class A",
+          d: "Class B",
+          e: "Class K"
+        },
+        answer: "a",
+        rationale: "Class D fires involve combustible metals (magnesium, titanium, sodium, potassium) and require specialized dry-powder smothering agents."
+      },
+      {
+        id: 78,
+        q: "Fire extinguishers are placed around the job site so the travel distance from any point to the nearest fire extinguisher does not exceed _____ feet.",
+        options: {
+          a: "100 feet",
+          b: "75 feet",
+          c: "25 feet travel limit",
+          d: "50 feet travel limit"
+        },
+        answer: "a",
+        rationale: "General jobsite fire extinguishers must be spaced so a worker never has to travel more than 100 feet to reach an extinguisher."
+      },
+      {
+        id: 79,
+        q: "Fire extinguishers must be provided within _____ feet of the point where 5gal. of flammable or combustible liquid or 5lb of flammable gas are being used on the job site.",
+        options: {
+          a: "50 feet",
+          b: "25 feet",
+          c: "75 feet maximum distance",
+          d: "100 feet maximum distance"
+        },
+        answer: "a",
+        rationale: "Wherever more than 5 gallons of flammable/combustible liquid or 5 lb of flammable gas are used on site, an extinguisher must be located within 50 feet."
+      },
+      {
+        id: 80,
+        q: "Class _____ fires occur with flammable liquids such as grease or solvent cements. Class _____ fires are extinguished with smothering agents such as carbon dioxide and chemical foams.",
+        options: {
+          a: "Class B",
+          b: "Class C",
+          c: "Class A",
+          d: "Class D",
+          e: "Class K"
+        },
+        answer: "a",
+        rationale: "Class B fires involve flammable and combustible liquids or gases (gasoline, oil, solvents—think 'B' for Boil/Barrel) and are extinguished by smothering."
+      }
+    ];
+
+    const STORAGE_KEY = "ccw_450a_self_study_set_1_v3";
+    const TEST_SIZE = 20;
+    const LETTERS = ["A", "B", "C", "D", "E"];
+
+    let QUESTIONS = [];
+    let userResponses = {};
+    let activeFilter = "ALL";
+    let currentSlideIndex = 0;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRandomTwentySet() {
+      const selected = shuffleArray(QUESTION_BANK).slice(0, TEST_SIZE);
+      return selected.map(item => {
+        const optionEntries = Object.entries(item.options);
+        const correctText = item.options[item.answer];
+        const shuffledEntries = shuffleArray(optionEntries);
+        const optionsArray = shuffledEntries.map(entry => entry[1]);
+        const newAnswerIndex = optionsArray.indexOf(correctText);
+
+        return {
+          id: item.id,
+          q: item.q,
+          options: optionsArray,
+          answer: newAnswerIndex,
+          rationale: item.rationale
+        };
+      });
+    }
+
+    function loadOrInitializeState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.deck) && parsed.deck.length === TEST_SIZE) {
+            QUESTIONS = parsed.deck;
+            userResponses = parsed.responses || {};
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("Could not parse saved state, initializing fresh 20-question draw.");
+      }
+
+      QUESTIONS = buildRandomTwentySet();
+      userResponses = {};
+      saveState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        deck: QUESTIONS,
+        responses: userResponses
+      }));
+    }
+
+    function getFilteredQuestions() {
+      if (activeFilter === "ALL") return QUESTIONS;
+      if (activeFilter === "UNANSWERED") {
+        return QUESTIONS.filter(q => userResponses[q.id] === undefined);
+      }
+      if (activeFilter === "MISSED") {
+        return QUESTIONS.filter(q => userResponses[q.id] !== undefined && userResponses[q.id] !== q.answer);
+      }
+      return QUESTIONS;
+    }
+
+    function updateScoreboard() {
+      const answeredIds = Object.keys(userResponses);
+      let totalCorrect = 0;
+
+      QUESTIONS.forEach(q => {
+        if (userResponses[q.id] === q.answer) {
+          totalCorrect++;
+        }
+      });
+
+      const pct = answeredIds.length > 0 ? Math.round((totalCorrect / answeredIds.length) * 100) : 0;
+      document.getElementById("total-score").textContent = `${totalCorrect} / ${answeredIds.length} (${pct}%)`;
+      document.getElementById("answered-pill").textContent = `${answeredIds.length} / ${TEST_SIZE}`;
+
+      const progressPct = (answeredIds.length / TEST_SIZE) * 100;
+      document.getElementById("progress-fill").style.width = `${progressPct}%`;
+    }
+
+    function renderSlide() {
+      const filtered = getFilteredQuestions();
+
+      if (filtered.length === 0) {
+        document.getElementById("unit-badge").textContent = "CCW 450A Self Study Set 1";
+        document.getElementById("skill-badge").textContent = "No Questions in Filter";
+        document.getElementById("slide-counter").textContent = "0 of 0";
+        document.getElementById("question-text").textContent =
+          activeFilter === "MISSED"
+            ? "You currently have no missed questions in this 20-question set! Switch back to Active 20-Question Draw or click Shuffle Questions."
+            : "All 20 questions in this set have been answered! Switch back to Active 20-Question Draw to review or click Shuffle Questions.";
+        document.getElementById("options-list").innerHTML = "";
+        document.getElementById("rationale-box").classList.remove("visible");
+        document.getElementById("prev-btn").disabled = true;
+        document.getElementById("next-btn").disabled = true;
+        renderGrid(filtered);
+        updateScoreboard();
+        return;
+      }
+
+      if (currentSlideIndex >= filtered.length) currentSlideIndex = filtered.length - 1;
+      if (currentSlideIndex < 0) currentSlideIndex = 0;
+
+      const currentQ = filtered[currentSlideIndex];
+      const selectedChoice = userResponses[currentQ.id];
+      const isAnswered = selectedChoice !== undefined;
+
+      document.getElementById("unit-badge").textContent = "CCW 450A Self Study Set 1";
+      document.getElementById("skill-badge").textContent = `Bank #${currentQ.id}`;
+      document.getElementById("slide-counter").textContent = `Slide ${currentSlideIndex + 1} of ${filtered.length} (Bank #${currentQ.id})`;
+      document.getElementById("question-text").textContent = currentQ.q;
+
+      const optionsList = document.getElementById("options-list");
+      optionsList.innerHTML = "";
+
+      currentQ.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        if (isAnswered) {
+          btn.disabled = true;
+          if (idx === currentQ.answer) btn.classList.add("correct");
+          else if (idx === selectedChoice && selectedChoice !== currentQ.answer) btn.classList.add("wrong");
+        }
+        btn.innerHTML = `<span class="opt-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => selectOption(currentQ.id, idx));
+        optionsList.appendChild(btn);
+      });
+
+      const rationaleBox = document.getElementById("rationale-box");
+      const rationaleStatus = document.getElementById("rationale-status");
+      const rationaleText = document.getElementById("rationale-text");
+
+      if (isAnswered) {
+        rationaleBox.classList.add("visible");
+        const correctOptionLabel = `${LETTERS[currentQ.answer]}) ${currentQ.options[currentQ.answer]}`;
+        if (selectedChoice === currentQ.answer) {
+          rationaleStatus.textContent = "✓ Correct!";
+          rationaleStatus.className = "rationale-status pass";
+          rationaleText.textContent = `${currentQ.rationale} (Verified Answer: ${correctOptionLabel})`;
+        } else {
+          const chosenLabel = `${LETTERS[selectedChoice]}) ${currentQ.options[selectedChoice]}`;
+          rationaleStatus.textContent = `✗ Incorrect — You selected ${LETTERS[selectedChoice]} (Correct Answer: ${LETTERS[currentQ.answer]})`;
+          rationaleStatus.className = "rationale-status fail";
+          rationaleText.textContent = `${currentQ.rationale} (Your selection: ${chosenLabel} | Correct: ${correctOptionLabel})`;
+        }
+      } else {
+        rationaleBox.classList.remove("visible");
+      }
+
+      document.getElementById("prev-btn").disabled = currentSlideIndex === 0;
+      document.getElementById("next-btn").disabled = currentSlideIndex === filtered.length - 1;
+
+      renderGrid(filtered);
+      updateScoreboard();
+    }
+
+    function renderGrid(filtered) {
+      const grid = document.getElementById("question-grid");
+      grid.innerHTML = "";
+      filtered.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "grid-dot";
+        btn.textContent = idx + 1;
+        btn.title = `Slide ${idx + 1} — Bank #${q.id}`;
+        if (idx === currentSlideIndex) btn.classList.add("current");
+        if (userResponses[q.id] !== undefined) {
+          if (userResponses[q.id] === q.answer) btn.classList.add("answered-correct");
+          else btn.classList.add("answered-wrong");
+        }
+        btn.addEventListener("click", () => {
+          currentSlideIndex = idx;
+          renderSlide();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectOption(questionId, optionIdx) {
+      userResponses[questionId] = optionIdx;
+      saveState();
+      renderSlide();
+    }
+
+    // Event Listeners
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      if (currentSlideIndex > 0) {
+        currentSlideIndex--;
+        renderSlide();
+      }
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      const filtered = getFilteredQuestions();
+      if (currentSlideIndex < filtered.length - 1) {
+        currentSlideIndex++;
+        renderSlide();
+      }
+    });
+
+    document.getElementById("retry-slide-btn").addEventListener("click", () => {
+      const filtered = getFilteredQuestions();
+      if (!filtered[currentSlideIndex]) return;
+      delete userResponses[filtered[currentSlideIndex].id];
+      saveState();
+      renderSlide();
+    });
+
+    document.getElementById("shuffle-deck-btn").addEventListener("click", () => {
+      const hasAnswers = Object.keys(userResponses).length > 0;
+      if (hasAnswers && !confirm("Shuffling questions will draw a new 20-question set and clear your current scores. Continue?")) {
+        return;
+      }
+      QUESTIONS = buildRandomTwentySet();
+      userResponses = {};
+      activeFilter = "ALL";
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-filter") === "ALL");
+      });
+      currentSlideIndex = 0;
+      saveState();
+      renderSlide();
+
+      const shuffleBtn = document.getElementById("shuffle-deck-btn");
+      const originalText = shuffleBtn.textContent;
+      shuffleBtn.textContent = "✓ Questions Shuffled!";
+      setTimeout(() => {
+        shuffleBtn.textContent = originalText;
+      }, 1400);
+    });
+
+    document.getElementById("reset-all-btn").addEventListener("click", () => {
+      if (confirm("Reset your answers and score for this 20-question set?")) {
+        userResponses = {};
+        saveState();
+        currentSlideIndex = 0;
+        renderSlide();
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.getAttribute("data-filter");
+        currentSlideIndex = 0;
+        renderSlide();
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") document.getElementById("next-btn").click();
+      if (e.key === "ArrowLeft") document.getElementById("prev-btn").click();
+    });
+
+    // Initialize
+    loadOrInitializeState();
+    renderSlide();
+  </script>
+</body>
+</html>
